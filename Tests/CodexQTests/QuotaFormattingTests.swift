@@ -146,7 +146,7 @@ struct QuotaFormattingTests {
         )
 
         #expect(limits.quotaSnapshot?.fiveHour?.usedPercent == 5)
-        #expect(limits.quotaSnapshot?.weekly.usedPercent == 20)
+        #expect(limits.quotaSnapshot?.weekly?.usedPercent == 20)
     }
 
     @Test("仅周限额时仍生成可用快照")
@@ -163,7 +163,7 @@ struct QuotaFormattingTests {
         let snapshot = try #require(limits.quotaSnapshot)
 
         #expect(snapshot.fiveHour == nil)
-        #expect(snapshot.weekly.usedPercent == 1)
+        #expect(snapshot.weekly?.usedPercent == 1)
     }
 
     @Test("5小时窗口缺失时状态栏使用周限额")
@@ -178,6 +178,28 @@ struct QuotaFormattingTests {
         )
 
         #expect(snapshot.statusRemainingPercent == 78)
+    }
+
+    @Test("仅月额度时生成快照并用于状态栏")
+    func monthlyOnlyWindowProducesSnapshot() throws {
+        let limits = RateLimitSnapshot(
+            planType: "go",
+            primary: RateLimitWindow(usedPercent: 23, windowDurationMins: 43_200, resetsAt: nil),
+            secondary: nil
+        )
+        let snapshot = try #require(limits.quotaSnapshot)
+        #expect(snapshot.fiveHour == nil)
+        #expect(snapshot.weekly == nil)
+        #expect(snapshot.monthly?.usedPercent == 23)
+        #expect(snapshot.statusRemainingPercent == 77)
+    }
+
+    @Test("旧缓存没有月额度字段时仍可解码")
+    func legacySnapshotDecodes() throws {
+        let data = #"{"fiveHour":null,"weekly":{"usedPercent":10,"resetsAt":null,"durationMinutes":10080},"resetCredits":null,"planType":"plus"}"#.data(using: .utf8)!
+        let snapshot = try JSONDecoder().decode(QuotaSnapshot.self, from: data)
+        #expect(snapshot.weekly?.usedPercent == 10)
+        #expect(snapshot.monthly == nil)
     }
 
     @Test("套餐类型从 app-server 额度响应进入快照")
@@ -203,9 +225,9 @@ struct QuotaFormattingTests {
         let snapshot = try #require(response.quotaSnapshot)
 
         #expect(snapshot.fiveHour?.usedPercent == 7)
-        #expect(snapshot.weekly.usedPercent == 2)
+        #expect(snapshot.weekly?.usedPercent == 2)
         #expect(snapshot.planType == "prolite")
-        #expect(PlanTypeFormatter.displayName(for: snapshot.planType) == "Pro 5x")
+        #expect(PlanTypeFormatter.displayName(for: snapshot.planType) == "Pro")
     }
 
     @Test("Pace 按 OpenUsage 的 90% 与 100% 投影阈值分级")

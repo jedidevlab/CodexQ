@@ -238,6 +238,7 @@ final class QuotaStore: ObservableObject {
         return QuotaSnapshot(
             fiveHour: snapshot.fiveHour,
             weekly: snapshot.weekly,
+            monthly: snapshot.monthly,
             resetCredits: ResetCreditsSummary(
                 availableCount: summary.availableCount,
                 credits: recentCredits

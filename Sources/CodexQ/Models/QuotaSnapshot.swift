@@ -2,22 +2,38 @@ import Foundation
 
 struct QuotaSnapshot: Codable, Equatable, Sendable {
     let fiveHour: QuotaWindow?
-    let weekly: QuotaWindow
+    let weekly: QuotaWindow?
+    let monthly: QuotaWindow?
     let resetCredits: ResetCreditsSummary?
     let planType: String?
 
+    private enum CodingKeys: String, CodingKey {
+        case fiveHour, weekly, monthly, resetCredits, planType
+    }
+
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        fiveHour = try values.decodeIfPresent(QuotaWindow.self, forKey: .fiveHour)
+        weekly = try values.decodeIfPresent(QuotaWindow.self, forKey: .weekly)
+        monthly = try values.decodeIfPresent(QuotaWindow.self, forKey: .monthly)
+        resetCredits = try values.decodeIfPresent(ResetCreditsSummary.self, forKey: .resetCredits)
+        planType = try values.decodeIfPresent(String.self, forKey: .planType)
+    }
+
     var statusRemainingPercent: Double {
-        fiveHour?.remainingPercent ?? weekly.remainingPercent
+        fiveHour?.remainingPercent ?? weekly?.remainingPercent ?? monthly?.remainingPercent ?? 0
     }
 
     init(
         fiveHour: QuotaWindow?,
-        weekly: QuotaWindow,
+        weekly: QuotaWindow? = nil,
+        monthly: QuotaWindow? = nil,
         resetCredits: ResetCreditsSummary? = nil,
         planType: String? = nil
     ) {
         self.fiveHour = fiveHour
         self.weekly = weekly
+        self.monthly = monthly
         self.resetCredits = resetCredits
         self.planType = planType
     }
@@ -27,8 +43,10 @@ enum PlanTypeFormatter {
     static func displayName(for planType: String?) -> String? {
         guard let planType, !planType.isEmpty else { return nil }
         switch planType.lowercased() {
-        case "prolite": return "Pro 5x"
-        case "pro": return "Pro 20x"
+        case "prolite", "pro": return "Pro"
+        case "pro100": return "Pro 100"
+        case "pro200": return "Pro 200"
+        case "pro500": return "Pro 500"
         case "plus": return "Plus"
         case "free": return "Free"
         case "team": return "Team"
@@ -177,6 +195,7 @@ struct RateLimitsResponse: Decodable {
         return QuotaSnapshot(
             fiveHour: limits.fiveHour,
             weekly: limits.weekly,
+            monthly: limits.monthly,
             resetCredits: rateLimitResetCredits?.summary,
             planType: limits.planType
         )
@@ -282,11 +301,16 @@ struct RateLimitSnapshot: Decodable {
             ?? primary.flatMap { $0.windowDurationMins == nil ? $0 : nil }
         let weekly = windows.first { $0.windowDurationMins == 10_080 }
             ?? secondary.flatMap { $0.windowDurationMins == nil ? $0 : nil }
+        let monthly = windows.first {
+            guard let minutes = $0.windowDurationMins else { return false }
+            return (28 * 1_440...31 * 1_440).contains(minutes)
+        }
 
-        guard let weekly else { return nil }
+        guard weekly != nil || monthly != nil else { return nil }
         return QuotaSnapshot(
             fiveHour: fiveHour?.quotaWindow,
-            weekly: weekly.quotaWindow,
+            weekly: weekly?.quotaWindow,
+            monthly: monthly?.quotaWindow,
             planType: planType
         )
     }

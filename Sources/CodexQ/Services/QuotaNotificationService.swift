@@ -70,7 +70,12 @@ actor QuotaNotificationService {
                 thresholds: thresholds
             )
         }
-        await notify(name: "周限额", previous: previous.weekly, current: current.weekly, thresholds: thresholds)
+        if let previousWeekly = previous.weekly, let currentWeekly = current.weekly {
+            await notify(name: "周限额", previous: previousWeekly, current: currentWeekly, thresholds: thresholds)
+        }
+        if let previousMonthly = previous.monthly, let currentMonthly = current.monthly {
+            await notify(name: "月限额", previous: previousMonthly, current: currentMonthly, thresholds: thresholds)
+        }
     }
 
     private func notify(

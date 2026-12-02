@@ -3,6 +3,7 @@ import Foundation
 enum QuotaPeriod {
     case fiveHour
     case weekly
+    case monthly
 }
 
 enum ResetDisplayMode: String {

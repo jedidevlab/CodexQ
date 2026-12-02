@@ -110,7 +110,7 @@ struct ResetCreditDecodingTests {
         let fiveHour = try #require(snapshot.fiveHour)
 
         #expect(fiveHour.usedPercent == 6)
-        #expect(snapshot.weekly.usedPercent == 1)
+        #expect(snapshot.weekly?.usedPercent == 1)
     }
 
     @Test("额度响应解析可用次数和重置明细")
@@ -171,7 +171,7 @@ struct ResetCreditDecodingTests {
         let snapshot = try #require(response.quotaSnapshot)
 
         #expect(snapshot.fiveHour == nil)
-        #expect(snapshot.weekly.usedPercent == 1)
+        #expect(snapshot.weekly?.usedPercent == 1)
     }
 
     @Test("缺少周限额的响应仍视为无效")

@@ -29,7 +29,7 @@ struct AppServerClient: Sendable {
             case .serverError(let message):
                 return "Codex app-server 返回错误：\(message)"
             case .missingRateLimits:
-                return "额度响应缺少 5 小时或周限额"
+                return "额度响应缺少可识别的使用周期"
             case .missingTokenActivity:
                 return "用量响应缺少 token 活动数据"
             }
@@ -102,6 +102,7 @@ struct AppServerClient: Sendable {
         return QuotaSnapshot(
             fiveHour: snapshot.fiveHour,
             weekly: snapshot.weekly,
+            monthly: snapshot.monthly,
             resetCredits: details,
             planType: snapshot.planType
         )

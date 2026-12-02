@@ -19,13 +19,13 @@ enum QuotaBarLayout {
 
     static func width(for period: QuotaPeriod) -> CGFloat {
         switch period {
-        case .fiveHour, .weekly: return width
+        case .fiveHour, .weekly, .monthly: return width
         }
     }
 
     static func height(for period: QuotaPeriod) -> CGFloat {
         switch period {
-        case .fiveHour, .weekly: return 6
+        case .fiveHour, .weekly, .monthly: return 6
         }
     }
 }
@@ -60,18 +60,19 @@ struct QuotaPopoverView: View {
                         formatter: formatter,
                         toggleResetDisplay: toggleResetDisplay
                     )
-                } else {
+                } else if snapshot.weekly != nil {
                     UnavailableQuotaRow()
                 }
-                QuotaRow(
-                    title: "周限额",
-                    period: .weekly,
-                    window: snapshot.weekly,
-                    now: projectionNow,
-                    resetDisplayMode: resetDisplayMode,
-                    formatter: formatter,
-                    toggleResetDisplay: toggleResetDisplay
-                )
+                if let weekly = snapshot.weekly {
+                    QuotaRow(title: "周限额", period: .weekly, window: weekly,
+                             now: projectionNow, resetDisplayMode: resetDisplayMode,
+                             formatter: formatter, toggleResetDisplay: toggleResetDisplay)
+                }
+                if let monthly = snapshot.monthly {
+                    QuotaRow(title: "月限额", period: .monthly, window: monthly,
+                             now: projectionNow, resetDisplayMode: resetDisplayMode,
+                             formatter: formatter, toggleResetDisplay: toggleResetDisplay)
+                }
             } else if store.isRefreshing {
                 ProgressView("正在读取额度...")
                     .frame(maxWidth: .infinity, minHeight: 80)
