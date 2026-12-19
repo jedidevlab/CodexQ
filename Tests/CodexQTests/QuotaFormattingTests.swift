@@ -3,6 +3,14 @@ import Testing
 @testable import CodexQ
 
 struct QuotaFormattingTests {
+    @Test("Pro 套餐使用官方档位，兼容旧名称")
+    func proTiers() {
+        for (key, label) in [("prolite", "Pro 100"), ("Pro", "Pro 200"), ("promax", "Pro 500"),
+                             ("pro100", "Pro 100"), ("pro200", "Pro 200"), ("pro500", "Pro 500")] {
+            #expect(PlanTypeFormatter.displayName(for: key) == label)
+        }
+    }
+
     private let timeZone = TimeZone(secondsFromGMT: 8 * 60 * 60)!
     private let locale = Locale(identifier: "zh_CN")
 
@@ -227,7 +235,7 @@ struct QuotaFormattingTests {
         #expect(snapshot.fiveHour?.usedPercent == 7)
         #expect(snapshot.weekly?.usedPercent == 2)
         #expect(snapshot.planType == "prolite")
-        #expect(PlanTypeFormatter.displayName(for: snapshot.planType) == "Pro")
+        #expect(PlanTypeFormatter.displayName(for: snapshot.planType) == "Pro 100")
     }
 
     @Test("Pace 按 OpenUsage 的 90% 与 100% 投影阈值分级")

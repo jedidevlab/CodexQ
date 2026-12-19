@@ -11,14 +11,14 @@
 
 CodexQ 是一款原生 macOS 菜单栏工具。它读取 ChatGPT 桌面端的使用额度与 Token 活动，在浮动面板中显示当前额度周期、套餐类型、剩余额度和预计耗尽时间。Plus、Pro 与 Business 的额度正逐步在 ChatGPT 和 Codex 间共享，具体以账号的“设置 → 用量”为准。
 
-## 当前版本：v1.2.4 — **适配月额度与 Pro 套餐**
+## 当前版本：v1.2.5 — **识别 Pro 套餐档位**
 
-本版本支持按接口返回的 5 小时、周或月额度周期展示，并更新 Pro 套餐标题。Token 活动仍按接口返回的账号级日数据展示。
+弹窗按账号返回的套餐标识显示 Pro 100、Pro 200 或 Pro 500。额度展示和计算方式保持不变。
 
 ## 一眼掌握使用节奏
 
 - **额度进度**：按账号返回的额度周期查看 5 小时、周或月限额；有周限额但没有 5 小时窗口时显示“无限制”。
-- **套餐识别**：根据 app-server 返回的套餐类型显示名称；无法确认 Pro 具体档位时显示“Pro”。
+- **套餐识别**：根据 app-server 返回的套餐类型显示名称及 Pro 档位。
 - **耗尽预测**：根据当前使用节奏判断额度是否够用，并显示预计耗尽时间。
 - **Token 活动**：查看按弹窗宽度自动扩展的每日热力图、最近完整日与累计 Token 用量。
 - **清晰配色**：热力图采用灰色底格与四级柔和蓝色，在浅色与深色外观下保持清晰可辨。
@@ -33,8 +33,8 @@ CodexQ 是一款原生 macOS 菜单栏工具。它读取 ChatGPT 桌面端的使
 
 | Mac | 安装包 |
 | --- | --- |
-| Apple Silicon | `CodexQ-1.2.4-arm64.zip` |
-| Intel | `CodexQ-1.2.4-x86_64.zip` |
+| Apple Silicon | `CodexQ-1.2.5-arm64.zip` |
+| Intel | `CodexQ-1.2.5-x86_64.zip` |
 
 解压后，将 `CodexQ.app` 移入“应用程序”文件夹。
 
@@ -81,14 +81,14 @@ swift test
 生成 ad-hoc 签名的安装包：
 
 ```bash
-./script/package_release.sh 1.2.4 arm64
-./script/package_release.sh 1.2.4 x86_64
+./script/package_release.sh 1.2.5 arm64
+./script/package_release.sh 1.2.5 x86_64
 ```
 
 发布并核对 GitHub Release 后，在维护者的 Mac 上安装本机架构的安装包：
 
 ```bash
-./script/install_release.sh "dist/CodexQ-1.2.4-$(uname -m).zip"
+./script/install_release.sh "dist/CodexQ-1.2.5-$(uname -m).zip"
 ```
 
 安装脚本会验证版本、架构和签名，关闭旧进程，替换应用包并启动新版本；如启动失败，会恢复旧应用。用户设置和历史记录不会删除。
@@ -96,8 +96,8 @@ swift test
 生成文件位于：
 
 ```text
-dist/CodexQ-1.2.4-arm64.zip
-dist/CodexQ-1.2.4-x86_64.zip
+dist/CodexQ-1.2.5-arm64.zip
+dist/CodexQ-1.2.5-x86_64.zip
 ```
 
 开发运行脚本会在 `dist/CodexQ.app` 生成本地 `.app` bundle；构建产物不会提交到 Git。

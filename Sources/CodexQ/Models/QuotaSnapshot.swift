@@ -43,10 +43,9 @@ enum PlanTypeFormatter {
     static func displayName(for planType: String?) -> String? {
         guard let planType, !planType.isEmpty else { return nil }
         switch planType.lowercased() {
-        case "prolite", "pro": return "Pro"
-        case "pro100": return "Pro 100"
-        case "pro200": return "Pro 200"
-        case "pro500": return "Pro 500"
+        case "prolite", "pro100": return "Pro 100"
+        case "pro", "pro200": return "Pro 200"
+        case "promax", "pro500": return "Pro 500"
         case "plus": return "Plus"
         case "free": return "Free"
         case "team": return "Team"
